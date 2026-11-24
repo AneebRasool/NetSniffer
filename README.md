@@ -39,18 +39,35 @@ If you do not have it already, install a compiler of your choice (ex g++)
 ```bash
  sudo apt install build-essential
 ```
-You can install CMAKE to compile files.
 
 # Installation
+Install the main.cpp file, compile with g++. Ex: g++ main.cpp -o compiled -lpcap
 
+
+# Usage
+Once you have the compiled file, use cd to change directory to where your compiled is located. You may need root or admin rights on your computer to run this program.
+
+To run, do sudo ./compiledfile (any commands):
+
+You must specify an interface to capture from, using -i [interface]
+
+All commands that you can run with Netsniffer:
+
+- Choose an interface (mandatory): ./Netsniffer -i [interface_name] ex ./Netsniffer -i eno1
+- Set packet # limit: ./Netsniffer -c [count]
+- Save file (.txt or .csv): ./Netsniffer -s [name_of_file.csv]
+- Set filters (via BPF): ./Netsniffer -f [filter] ex a filter can be "udp", or "tcp port 443" in quotes only!
+
+All interfaces:
 
 # Resources
 If you would like to learn cybersecurity, check out the models I discussed. If you would like to learn more about how libpcap operates, what each function does etc check out tcpdump's website: 'https://www.tcpdump.org/manpages/'
 
-#Limitations
+
+
+
+# Limitations
 - NetSniffer captures all Ipv4 based packets only.
-
-
 
 
 
