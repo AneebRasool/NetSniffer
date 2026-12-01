@@ -7,6 +7,7 @@ Netsniffer is a packet sniffer aimed at helping begginer/intermediate computer s
 - Session summary at the end (shows total packets captured + total network data in bytes)
 - save packet sniffer output to a txt file OR csv file
 - run with command line arguments (like ./Netsniffer -i eno1 -s savefile.txt).
+- Filter packets with BPF
   
 Protocols Parsed:
 - Ethernet II
