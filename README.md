@@ -1,27 +1,15 @@
 # NetSniffer
-Netsniffer is a packet sniffer aimed at easing begginer/intermediate computer science and cybersecurity learners into capturing packets. It uses the open source libpcap library, and is written in c++. Net sniffer can be ran on linux to capture traffic which can help debug potential issues and helps you to understand what network activity goes to and from your linux based machines. I am working on this project to showcase my cybersecurity skills and to demonstrate my low level network programming skills using libpcap.
+Netsniffer is a packet sniffer aimed at easing begginer/intermediate computer science and cybersecurity learners into capturing packets on linux based systems via the command line. It uses the open source libpcap library, and is written in C++. Built to showcase my cybersecurity skills and demonstrate my low level network programming skills. 
 
 
-# Capabilities
+# Features
 - Live capture of packets
 - Session summary at the end (shows total packets captured + total network data in bytes)
 - Save packet sniffer output to a txt file or csv file
 - Run with command line arguments (like `./Netsniffer -i eno1 -s savefile.txt`) for more freedom of usage
 - Filter packets with `BPF`, ex `tcp port 443`
 - Full flags output for tcp packets (like `syn`, `ack`, `ack+push`, etc)
-  
-Protocols Parsed:
-- `Ethernet II`
-- `IPv4`
-- `TCP`
-- `UDP`
-- `ICMP`
-
-Ports parsed:
-- `Http`
-- `Https`
-- `Smb`
-- ... and many more of common port types!
+- Many ports parsed (ex ssh), and all
 
 # How it works
 This project uses libpcap, an open source library that can capture network traffic on network interfaces. The packet sniffer is a cybersecurity based project, based mainly on the OSI model, ethernet type II model, TCP/UDP model and IPv4 model. It uses layers 3 to 4 on it.
@@ -108,7 +96,7 @@ If you would like to learn more on cybersecurity, check out the models I discuss
 * Capture: NetSniffer captures all Ipv4 based packets only, due to different header types for other protocols. You also must specify an interface, as it has to be specified.
 * Interface: NetSniffer can only capture packets through `Ethernet`, so `Wi-Fi` would not capture packets.
 * Compatability & Support: This program only supports `Linux` properly (as it has been tested on it), other operating systems like macos and windows would not be able to run my code because of different architectures.
-* Other: Netsniffer does not include `options` as part of parsing. 
+* Other: Netsniffer does not include `options` as part of parsing, interface must be specified manually.
 
 
 
