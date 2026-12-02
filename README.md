@@ -21,7 +21,7 @@ Ports parsed:
 - `Http`
 - `Https`
 - `Smb`
-... and many more of common port types!.
+- ... and many more of common port types!.
 
 # How it works
 This project uses libpcap, an open source library that can capture network traffic on network interfaces. The packet sniffer is a cybersecurity based project, based mainly on the OSI model, ethernet type II model, TCP/UDP model and IPv4 model. It uses layers 3 to 4 on it.
