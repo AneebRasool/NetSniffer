@@ -3,7 +3,7 @@ Netsniffer is a packet sniffer aimed at easing begginer/intermediate computer sc
 
 
 # Capabilities
-- live capture of packets
+- Live capture of packets
 - Session summary at the end (shows total packets captured + total network data in bytes)
 - Save packet sniffer output to a txt file or csv file
 - Run with command line arguments (like `./Netsniffer -i eno1 -s savefile.txt`) for more freedom of usage
@@ -21,7 +21,7 @@ Ports parsed:
 - `Http`
 - `Https`
 - `Smb`
-- ... and many more of common port types!.
+- ... and many more of common port types!
 
 # How it works
 This project uses libpcap, an open source library that can capture network traffic on network interfaces. The packet sniffer is a cybersecurity based project, based mainly on the OSI model, ethernet type II model, TCP/UDP model and IPv4 model. It uses layers 3 to 4 on it.
