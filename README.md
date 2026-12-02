@@ -9,7 +9,7 @@ Netsniffer is a packet sniffer aimed at easing begginer/intermediate computer sc
 - Run with command line arguments (like `./Netsniffer -i eno1 -s savefile.txt`) for more freedom of usage
 - Filter packets with `BPF`, ex `tcp port 443`
 - Full flags output for tcp packets (like `syn`, `ack`, `ack+push`, etc)
-- Many ports parsed (ex ssh), and all
+- Many Protocols parsed  (ex `ipv4`, `tcp`, `udp`) as well as ports (ex `ssh`, `https`, `smb`).
 
 # How it works
 This project uses libpcap, an open source library that can capture network traffic on network interfaces. The packet sniffer is a cybersecurity based project, based mainly on the OSI model, ethernet type II model, TCP/UDP model and IPv4 model. It uses layers 3 to 4 on it.
