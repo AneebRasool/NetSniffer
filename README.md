@@ -46,7 +46,7 @@ Install libpcap on your target system (where you plan to run this.) Made exclusi
 ```
 
 # Installation
-Install the main.cpp file, compile with g++. Ex: g++ main.cpp -o compiled -lpcap
+Go to the releases tab, and install the compiled `Netsniffer` file on your target system. Change directory to where the file is located, and run with `./Netsniffer -(any commands)`, all commands are found under the `usage` section. You may need `root` or `admin` access. In that case, you may run it like `sudo ./Netsniffer -(any commands)`. 
 
 
 # Usage
@@ -57,7 +57,6 @@ To run:
 ```bash
  sudo ./Netsniffer
 ```
-
 You must specify an interface to capture from, using -i [interface]
 
 All commands that you can run with Netsniffer:
@@ -67,6 +66,24 @@ All commands that you can run with Netsniffer:
 * Save file (.txt or .csv): `./Netsniffer -s [name_of_file.csv]`
 * Set filters (via BPF): `./Netsniffer -f [filter]` ex a filter can be `"udp"`, or `"tcp port 443"` in double quotes only.
 * List all interfaces: `./Netsniffer -lf` or `-list`
+
+Usage examples:
+```bash
+sudo ./Netsniffer -i eno1
+```
+```bash
+sudo ./Netsniffer -i eno1 -c 5
+```
+```bash
+sudo ./Netsniffer -i eno1 -s savefile.txt
+```
+```bash
+sudo ./Netsniffer -i eno1 -f "tcp port 22"
+```
+
+
+
+
 
 # Output
 ```bash
