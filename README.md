@@ -69,6 +69,7 @@ If you would like to learn more on cybersecurity, check out the models I discuss
 * Capture: NetSniffer captures all Ipv4 based packets only, due to different header types for other protocols. You also must specify an interface, as it has to be specified.
 * Interface: NetSniffer can only capture packets through `Ethernet`, so `Wi-Fi` would not capture packets.
 * Compatability & Support: This program only supports `Linux` properly (as it has been tested on it), other operating systems like macos and windows would not be able to run my code because of different architectures.
+* Other: Netsniffer does not include `options` as part of parsing. 
 
 
 
