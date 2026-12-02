@@ -60,6 +60,20 @@ All commands that you can run with Netsniffer:
 * Set filters (via BPF): `./Netsniffer -f [filter]` ex a filter can be `"udp"`, or `"tcp port 443"` in double quotes only.
 * List all interfaces: `./Netsniffer -lf` or `-list`
 
+# Output
+```bash
+Timestamp       Protocol     Source IP:port -> Destination IP:port         port type            Flags            Packet size
+---------------------------------------------------------------------------------------------------------------------------------------
+17:33:21.333      TCP        192.168.1.4:22 -> 192.168.1.108:62385             SSH             Ack+Psh             338B
+17:33:21.335      UDP        192.168.1.1:8001 -> 234.0.2.7:8001                NA              NA/Unknown          240B
+17:38:12.661      TCP        224.174.1.134:8096 -> 192.168.1.108:53535         Jellyfin HTTP   Ack                 1514B
+^C
+
+Stopping program...
+
+Total packets captured: 1213
+Total network data: 1515846 B
+```
 
 # Resources
 If you would like to learn more on cybersecurity, check out the models I discussed. If you would like to learn more about how libpcap operates, what each function does etc check out tcpdump's website: `https://www.tcpdump.org/manpages/`. Netsniffer's main.cpp has detailed code comments explaining what each part does as well!
