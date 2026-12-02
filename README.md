@@ -5,7 +5,7 @@ Netsniffer is a packet sniffer aimed at easing begginer/intermediate computer sc
 # Features
 - Live capture of packets
 - Session summary at the end (shows total packets captured + total network data in bytes)
-- Save packet sniffer output to a txt file or csv file
+- Save packet sniffer output to a `txt` file or `csv` file
 - Run with command line arguments (like `./Netsniffer -i eno1 -s savefile.txt`) for more freedom of usage
 - Filter packets with `BPF`, ex `tcp port 443`
 - Full flags output for tcp packets (like `syn`, `ack`, `ack+push`, etc)
