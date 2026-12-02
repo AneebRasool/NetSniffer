@@ -1,18 +1,19 @@
 #include "header.h"
 
-/*---------------------------------------
-           summary variables
----------------------------------------*/
 
+//Summary variables
 long long int total_bytes = 0;
 long long int total_packets = 0;
 
+
+//Other global variables
 ofstream file; // save file if made
 pcap_t *global = nullptr;
 
 
+//needed function for closing packet handler loop gracefully
 void signalHandler(int)
-{	//needed function for closing packet handler loop gracefully
+{	
 
 	if(global != nullptr)
 	{
@@ -88,7 +89,6 @@ string tcp_flags_identifier(uint8_t flag)
 	if (full.empty() == true) full += "Unknown type";
 
 
-
 	return full;
 }
 
@@ -97,14 +97,14 @@ string tcp_flags_identifier(uint8_t flag)
 void packet_handler(u_char *user_args, const struct pcap_pkthdr *header, const u_char *packet)
 {
 
-
+	//Updates global variables for summary.
 	total_packets++;
 	total_bytes += header->len;
 
-	cout << left;
+	
 	uint16_t ethertype = (packet[12] << 8) | packet[13]; //finds ethertype (ex ipv4 vs ipv6.) by shifting pckt 12 8 bits left, then OR operator.
 
-	//Outputs only if ethertype is ipv4.
+	//Program parses only Ipv4 packets (as others have different headers!)
 	if (ethertype == 0x0800) {
 
 		/*---------------------------------------
@@ -115,70 +115,77 @@ void packet_handler(u_char *user_args, const struct pcap_pkthdr *header, const u
 		time_t secs = header->ts.tv_sec;
 		tm *t = localtime(&secs);
 		strftime(timebuf, sizeof(timebuf), "%I:%M:%S %p", t);
+		cout << left;
 		cout << setw(18) << timebuf;
 
 
 		/*---------------------------------------
-		            find protocols
+		    find protocol type (ex tcp, udp)
 		---------------------------------------*/
 
-		uint8_t protocol = (int)packet[23];
+		uint8_t protocol = (int)packet[23]; // 14 bytes for ethernet II, then additional 9 bytes to get to protocol.
 		cout << setw(11) << protocol_identifier(protocol);
 
 
-		string ipflow = "";
+		string ipflow = ""; // variable for entire source+dest ip adress/ports.
 
 		/*---------------------------------------
-		            Find source ip adress
+		    Find source ip address + port
 		---------------------------------------*/
 
-		string srcip = "";
-		for(int i=26; i<30; i++) { // ethernet layer (2) ends at byte 13, and +12 bytes to 14bytes leads to 26th byte (source ip) of ipv4 model
+		string srcip = ""; 
+		for(int i=26; i<30; i++) { // 14 bytes for ethernet II, then additional 12 bytes to get to start of source ip.
 			srcip += to_string((int)packet[i]);
 			if(i==29) break;
 			srcip += ".";
 		}
 
-		/*---------------------------------------
-		            Find source port #
-		---------------------------------------*/
 		uint16_t srcport = (packet[34] << 8) | packet[35];
 
 
+		/*---------------------------------------
+		   Find destination ip adress + port
+		---------------------------------------*/
 		string dstip = "";
-		//Destination ip adress (based on ether type).
 		for(int i=30; i<34; i++) { // After byte 29, +4 is 33th byte. so 30th, 31st, 32nd and 33rd byte is destination ip adress in ipv4 model.
 			dstip += to_string((int)packet[i]);
 			if(i==33) break;
 			dstip += ".";
 		}
 
-		/*---------------------------------------
-		            destination port
-		---------------------------------------*/
 		uint16_t dstport = (packet[36] << 8) | packet[37];
 
 
 		/*---------------------------------------
-		            Ip adress + ports
+		    Building full Ip adress + ports
 		---------------------------------------*/
-		ipflow += srcip;
+		ipflow += srcip; 
 		ipflow += ":";
-		if(protocol == 6 || protocol == 17) ipflow += to_string(srcport);
+
+		//only add source port # if the protocol is UDP or TCP
+		if(protocol == 6 || protocol == 17) ipflow += to_string(srcport); 
 		else ipflow += "NA";
+
 		ipflow += " -> ";
+
 		ipflow += dstip;
 		ipflow += ":";
+
+		//Again, destination port # shown only if protocol is UDP or TCP
 		if(protocol == 6 || protocol == 17) ipflow += to_string(dstport);
 		else ipflow += "NA";
 
 		cout << setw(50) << ipflow;
 
 
-		//make sure again that port types only display for TCP and UDP (no port types exist for other ports!)
-		if(protocol == 6 || protocol == 17) {
+		/*---------------------------------------
+		      Find port type (ex ssh, https)
+		---------------------------------------*/
+		if(protocol == 6 || protocol == 17)
+		{
 			cout << setw(16) << port_identifier(srcport, dstport);
-		}
+		} 
+		
 		//if no port type, display no type.
 		else cout << setw(10) << "No type";
 
@@ -188,24 +195,24 @@ void packet_handler(u_char *user_args, const struct pcap_pkthdr *header, const u
 		TCP flags (syn, ack, push, reset, urgent, fin etc)
 		---------------------------------------*/
 
-		//Only check the TCP flags when port type is 6 (tcp)
 		uint8_t flag = (int)packet[47];
 
 
+		//Only check the TCP flags when port type is 6 (tcp)
 		if(protocol == 6) cout << setw(20) << tcp_flags_identifier(flag);
 
-
 		else cout << setw(20) << "NA/Unknown";
-
 
 
 		/*---------------------------------------
 		            Packet size (Bytes)
 		---------------------------------------*/
-		cout << header->len << "B";
+		cout << header->len << "B" << endl;
 
-		cout << endl;
 
+		/*---------------------------------------
+		 Saving packet info to file (.csv, .txt)
+		---------------------------------------*/
 
 		if(file.is_open() == 1) {
 
@@ -213,6 +220,7 @@ void packet_handler(u_char *user_args, const struct pcap_pkthdr *header, const u
 			file << "," << protocol_identifier(protocol);
 
 			file << "," << srcip << ":";
+
 			if( protocol == 6 || protocol == 17) file << srcport << ",";
 			else file << "NA,";
 
@@ -223,13 +231,13 @@ void packet_handler(u_char *user_args, const struct pcap_pkthdr *header, const u
 
 
 			if(protocol == 6 || protocol == 17) file << "," << port_identifier(srcport, dstport);
-			else {
-				file << "," << "No type";
-			}
-
+			else file << "," << "No type";
+			
 
 			if(protocol == 6) file << "," << tcp_flags_identifier(flag) << ",";
 			else file << ",NA/Unknown,";
+
+
 			file << header->len << "B" << endl;
 		}
 
@@ -240,38 +248,42 @@ void packet_handler(u_char *user_args, const struct pcap_pkthdr *header, const u
 /*---------------------------------------
               Int main
 ---------------------------------------*/
+
 int main(int argc, char *argv[])
 {
 
-	char *interface = nullptr;
-	int count = -1;
-	string save;
-	string filter;
-	bool wants_list = 0;
+	char *interface = nullptr; //Select network interface to capture with
+	int count = -1; 	// Limit packets? (By default infinite)
+	string save; 		// Save to a file?
+	string filter; 		// Use filters (BPF)?
+	bool wants_list = 0; // Wants list of interfaces?
 
 	pcap_if_t *alldevs = nullptr;
 	char errorbuffer[PCAP_ERRBUF_SIZE]; // stores any errors/issues.
-	int interfacesuccess = pcap_findalldevs(&alldevs, errorbuffer); //used for listing
+	int interfacesuccess = pcap_findalldevs(&alldevs, errorbuffer);
 
 
 	for(int i=1; i<argc; i++) {
 
 		string arg = argv[i];
 
-		if     (arg == "-i") {
+		if(arg == "-i") {
 			if(i+1<argc) interface = argv[i+1];
 			i++;
 		}
+
 		else if(arg == "-c") {
-			if(i+1<argc) count =     stoi(argv[i+1]);
+			if(i+1<argc) count = stoi(argv[i+1]);
 			i++;
 		}
+
 		else if(arg == "-s") {
-			if(i+1<argc) save =      argv[i+1];
+			if(i+1<argc) save = argv[i+1];
 			i++;
 		}
+
 		else if(arg == "-f") {
-			if(i+1<argc) filter =    argv[i+1];
+			if(i+1<argc) filter = argv[i+1];
 			i++;
 		}
 
@@ -285,7 +297,6 @@ int main(int argc, char *argv[])
 		}
 
 		else if(arg == "-list" || arg == "-lf") {
-
 			cerr << "\nCurrent avalible interfaces: " << endl;
 
 			if(interfacesuccess == 0) {
@@ -295,11 +306,10 @@ int main(int argc, char *argv[])
 
 			}
 
-			else cerr << "\nCould not open interfaces: " << errorbuffer;
+			else cerr << "\nCould not list interfaces: " << errorbuffer;
 
 			cerr << endl;
 			pcap_freealldevs(alldevs);
-
 			return 1;
 		}
 
@@ -312,13 +322,13 @@ int main(int argc, char *argv[])
 
 
 	if(interface == nullptr) {
-		cout << "INTERFACE NOT CHOSEN! please choose an interface with -i [interface] or run -h for help.";
+		cout << "INTERFACE NOT CHOSEN! Please choose an interface with -i [interface], run -h for help.";
 		return 1;
 	}
 
 
 	// (interface, byte limit, promiscious mode, time out (ms), err buf) - paramaters.
-	pcap_t *handle = pcap_open_live(interface, 65535, 1, 50, errorbuffer);
+	pcap_t *handle = pcap_open_live(interface, 65535, 1, 75, errorbuffer);
 
 	if (handle == nullptr) {
 		cout << "Could not open network interface " << interface << errorbuffer;
@@ -327,7 +337,7 @@ int main(int argc, char *argv[])
 	}
 
 
-	if(pcap_datalink(handle) != DLT_EN10MB) { //make sure its ethernet and nothing else.
+	if(pcap_datalink(handle) != DLT_EN10MB) { //making sure interface is only ethernet.
 		cerr << "Error: interface/link type unsupported. Try connecting to ethernet, and selecting your ethernet interface and try again.";
 		pcap_freealldevs(alldevs);
 		return 1;
@@ -336,11 +346,10 @@ int main(int argc, char *argv[])
 	global = handle;
 
 
-
 	// FILTERS
-	struct bpf_program fp; //needed to get filled by pcap_compile and used by pcap_setfilter!
+	struct bpf_program fp; //needed to get filled by pcap_compile and used by pcap_setfilter.
 
-
+ 
 	if (pcap_compile(handle, &fp, filter.c_str(), 1, PCAP_NETMASK_UNKNOWN) == -1) {
 		cerr << "\nCompile error: " << pcap_geterr(handle) << endl;
 		pcap_freealldevs(alldevs);
@@ -355,7 +364,11 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-	if(save.empty() == 0) {
+
+	/*---------------------------------------
+	  Saving template for file (.csv, .txt)
+	---------------------------------------*/ 
+	if(save.empty() == 0) { 
 		file.open(save, ios::app);
 
 		file << "Timestamp,"
@@ -366,6 +379,19 @@ int main(int argc, char *argv[])
 		     << "Packet_size" << endl;
 	}
 
+	/*---------------------------------------
+	  Display if everything compiles correct
+	---------------------------------------*/ 
+
+	cout << "\n-------------------------------------------\n";
+	cout <<   "|                                         |\n";
+	cout <<   "|    Netsniffer, Packet sniffer           |\n";
+	cout <<   "|           C++/Libpcap                   |\n";
+	cout <<   "|                                         |\n";
+	cout <<   "-------------------------------------------\n\n";
+
+	cout << "Interface: " << interface << endl;
+	cout << "Press CTRL+C to stop.\n\n";
 
 	cout << "Timestamp"  << setw(15)
 	     << "Protocol"   <<  setw(42)
@@ -387,16 +413,13 @@ int main(int argc, char *argv[])
 
 
 	cout << "\n\nStopping program...";
-	cout << "\n\nSession summary: " << endl;
-	cout << "Total packets captured: " << total_packets << endl;
-	cout << "Total network data: " << total_bytes << "B" << endl;
-
-	if(file.is_open() == 1) {
-		file.close();
-	}
+	cout << "\n\nTotal packets captured: " << total_packets << endl;
+	cout << "Total network data: " << total_bytes << " B" << endl;
 
 
-	//ending processes
+	//ending processes and freeing memory
+	if(file.is_open() == 1) file.close();
+
 	pcap_freealldevs(alldevs);
 	pcap_close(handle);
 	return 0;
