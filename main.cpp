@@ -1,5 +1,16 @@
 #include "header.h"
 
+/*
+NetSniffer
+Made By: Aneeb Rasool
+
+What is it? A packet sniffer that captures IPv4 based traffic, made for begginer-intermediate programmers.
+This program uses the libpcap library to help capture packet data.
+
+My code is labelled with what each part does, so that it can be understood to learners better.
+
+*/
+
 
 //Summary variables
 long long int total_bytes = 0;
