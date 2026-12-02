@@ -5,15 +5,17 @@ Netsniffer is a packet sniffer aimed at easing begginer/intermediate computer sc
 # Capabilities
 - live capture of packets
 - Session summary at the end (shows total packets captured + total network data in bytes)
-- save packet sniffer output to a txt file OR csv file
-- run with command line arguments (like ./Netsniffer -i eno1 -s savefile.txt).
+- save packet sniffer output to a txt file or csv file
+- run with command line arguments (like ./Netsniffer -i eno1 -s savefile.txt) for more freedom of usage
 - Filter packets with BPF
+- Full flags output for tcp packets (like syn, ack, ack+push, etc)
   
 Protocols Parsed:
 - Ethernet II
 - IPv4
 - TCP
-- UDP 
+- UDP
+- ICMP 
 
 # How it works
 This project uses libpcap, an open source library that can capture network traffic on network interfaces. The packet sniffer is a cybersecurity based project, based mainly on the OSI model, ethernet type II model, TCP/UDP model and IPv4 model. It uses layers 3 to 4 on it.
