@@ -32,13 +32,9 @@ This project uses libpcap, an open source library that can capture network traff
 While libpcap helps to capture packets, it's a very low level library doing the minimum. All packet parsing, handling, additional features etc was done entirely from scratch by me.
 
 # DEPENDANCIES
-Install libpcap on your target system (where you plan to run this.) 'Linux only!'
+Install libpcap on your target system (where you plan to run this.) Made exclusively for `Linux` based systems.
 ```bash
  sudo apt install libpcap0.8 libpcap0.8-dev 
-```
-If you do not have it already, install a compiler of your choice (ex g++)
-```bash
- sudo apt install build-essential
 ```
 
 # Installation
@@ -46,29 +42,33 @@ Install the main.cpp file, compile with g++. Ex: g++ main.cpp -o compiled -lpcap
 
 
 # Usage
-Once you have the compiled file, use cd to change directory to where your compiled is located. You may need root or admin rights on your computer to run this program.
+Once you have the compiled file, use cd to change directory to where you installed the compiled file. You may need root or admin rights on your computer to run this program.
 
-To run, do sudo ./compiledfile (any commands):
+To run:
+
+```bash
+ sudo ./Netsniffer
+```
 
 You must specify an interface to capture from, using -i [interface]
 
 All commands that you can run with Netsniffer:
 
-- Choose an interface (mandatory): ./Netsniffer -i [interface_name] ex ./Netsniffer -i eno1
-- Set packet # limit: ./Netsniffer -c [count]
-- Save file (.txt or .csv): ./Netsniffer -s [name_of_file.csv]
-- Set filters (via BPF): ./Netsniffer -f [filter] ex a filter can be "udp", or "tcp port 443" in quotes only!
+* Choose an interface (mandatory): `./Netsniffer -i [interface_name]` Note: MUST BE ETHERNET!
+* Set packet # limit: `./Netsniffer -c [count]`
+* Save file (.txt or .csv): `./Netsniffer -s [name_of_file.csv]`
+* Set filters (via BPF): `./Netsniffer -f [filter]` ex a filter can be `"udp"`, or `"tcp port 443"` in double quotes only.
+* List all interfaces: `./Netsniffer -lf` or `-list`
 
-All interfaces:
 
 # Resources
-If you would like to learn cybersecurity, check out the models I discussed. If you would like to learn more about how libpcap operates, what each function does etc check out tcpdump's website: 'https://www.tcpdump.org/manpages/'
-
-
+If you would like to learn more on cybersecurity, check out the models I discussed. If you would like to learn more about how libpcap operates, what each function does etc check out tcpdump's website: `https://www.tcpdump.org/manpages/`. Netsniffer's main.cpp has detailed code comments explaining what each part does as well!
 
 
 # Limitations
-- NetSniffer captures all Ipv4 based packets only.
+* Capture: NetSniffer captures all Ipv4 based packets only, due to different header types for other protocols. You also must specify an interface, as it has to be specified.
+* Interface: NetSniffer can only capture packets through `Ethernet`, so `Wi-Fi` would not capture packets.
+* Compatability & Support: This program only supports `Linux` properly (as it has been tested on it), other operating systems like macos and windows would not be able to run my code because of different architectures.
 
 
 
