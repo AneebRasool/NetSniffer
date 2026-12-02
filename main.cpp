@@ -114,9 +114,13 @@ void packet_handler(u_char *user_args, const struct pcap_pkthdr *header, const u
 		char timebuf[16];
 		time_t secs = header->ts.tv_sec;
 		tm *t = localtime(&secs);
-		strftime(timebuf, sizeof(timebuf), "%I:%M:%S %p", t);
+		strftime(timebuf, sizeof(timebuf), "%H:%M:%S", t);
 		cout << left;
-		cout << setw(18) << timebuf;
+
+		int millisec = header->ts.tv_usec/1000;
+		char timeMS[24];
+		snprintf(timeMS, sizeof(timeMS), "%s.%03d", timebuf, millisec);
+		cout << setw(18) << timeMS;
 
 
 		/*---------------------------------------
@@ -179,7 +183,7 @@ void packet_handler(u_char *user_args, const struct pcap_pkthdr *header, const u
 
 
 		/*---------------------------------------
-		      Find port type (ex ssh, https)
+		    Find port type (ex ssh, https, etc)
 		---------------------------------------*/
 		if(protocol == 6 || protocol == 17)
 		{
@@ -192,7 +196,7 @@ void packet_handler(u_char *user_args, const struct pcap_pkthdr *header, const u
 
 
 		/*---------------------------------------
-		TCP flags (syn, ack, push, reset, urgent, fin etc)
+		     TCP flags (syn, ack, push, etc)
 		---------------------------------------*/
 
 		uint8_t flag = (int)packet[47];
@@ -216,7 +220,7 @@ void packet_handler(u_char *user_args, const struct pcap_pkthdr *header, const u
 
 		if(file.is_open() == 1) {
 
-			file << timebuf;
+			file << timeMS;
 			file << "," << protocol_identifier(protocol);
 
 			file << "," << srcip << ":";
@@ -361,6 +365,7 @@ int main(int argc, char *argv[])
 		cerr << "\nfilter error: " << pcap_geterr(handle) << endl;
 		pcap_freealldevs(alldevs);
 		pcap_close(handle);
+		pcap_freecode(&fp);
 		return 1;
 	}
 
@@ -422,6 +427,7 @@ int main(int argc, char *argv[])
 
 	pcap_freealldevs(alldevs);
 	pcap_close(handle);
+	pcap_freecode(&fp);
 	return 0;
 
 }
