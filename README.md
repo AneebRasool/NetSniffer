@@ -9,23 +9,16 @@ Netsniffer is a packet sniffer aimed at easing begginer/intermediate computer sc
 - Run with command line arguments (like `./Netsniffer -i eno1 -s savefile.txt`) for more freedom of usage
 - Filter packets with `BPF`, ex `tcp port 443`
 - Full flags output for tcp packets (like `syn`, `ack`, `ack+push`, etc)
-- Many Protocols parsed  (ex `ipv4`, `tcp`, `udp`) as well as ports (ex `ssh`, `https`, `smb`).
+- Many Protocols parsed  (ex `IPv4`, `tcp`, `udp`) as well as ports (ex `ssh`, `https`, `smb`).
 
 # How it works
-This project uses libpcap, an open source library that can capture network traffic on network interfaces. The packet sniffer is a cybersecurity based project, based mainly on the OSI model, ethernet type II model, TCP/UDP model and IPv4 model. It uses layers 3 to 4 on it.
+This project uses libpcap, an open source library that can capture network traffic on network interfaces. The packet sniffer is a cybersecurity based project, based mainly on the `OSI` model, `ethernet type II` model, `TCP`/`UDP` model and `IPv4` model. It uses mainly layers 3 to 4 on it. Starting from `Layer 3` or the `Network Layer`, this layer is responsible for routing and assigning logical addresses (IP), with protocols like `IPv4`, or the less common `IPv6`. The `Transport Layer`, or `Layer 4` has  many protocols that transport packet data accordingly (from the IPv4 standard). For example the UDP protocol is used in video games, to access servers fast by sending a lot of packets sequentially, or TCP, which uses flags and establishes connections.
 
-<img width="541" height="423" alt="image" src="https://github.com/user-attachments/assets/14294c04-8e1a-48a3-962b-3c1fb457933b" />
+There are different `headers` that were parsed to gain more information. For example, Bytes 0-13 are the `ethernet frame`, then `Ipv4` Bytes 14-33, then `TCP`/`UDP` both share `source` and `destination port` #, but `Flags` are exclusively used for `TCP`, as `UDP` sends data fast and doesn't need to establish connections (takes too much time). `TCP` is bytes 34-53. This is assuming `IPv4`, and `TCP` have no `options` (which is usually rare for everyday internet traffic.
 
-`Layer 3: Network Layer`: This layer controls the flow/routing of traffic. There are different protocols that route traffic and forward packets, such as `IPV4`, and `IPV6`. This packet sniffer works with the `IPv4` protocol, as other protocols have different protocol headers. `Ipv4` is the most common type of internet protocol used in most devices today. To ensure traffic is IPv4 and not any other protocol, we can parse ethernet frame (layer 2) (0->13 bytes). If the 12th and 13th byte, which shows the ether type (or what protocol it uses, such as IPv4, Ipv6, ARP etc) is `0x0800`, it is Ipv4. Otherwise the packet sniffer will not take capture packets. We also can see the Ip adresses, as well as the source and destination ports (as seen from the Ipv4 header model)
+I mainly leveraged information from `IPv4` which I parsed to display the protocol (includes `TCP` and `UDP`), as well as the `source` and `destination` IP addresses. `TCP` was also used, as with it I parsed and ended up displaying the `source ports` and `destination ports` (used for different purposes, like `port 443` is `HTTPS`), as well as the `flags` such as `syn`, `ack` or `urg` (which tells us the connection states and flow). 
 
-
-<img width="800" height="600" alt="image" src="https://github.com/user-attachments/assets/3dd0647e-518d-4194-ad95-6690cc9489cc" />
-
-`Layer 4: Transport Layer`: This layer has many protocols that transport packet data accordingly (from the IPv4 standard). For example the UDP protocol is used in video games, to access servers fast by sending a lot of packets sequentially, or TCP. Layer 4 also allows us to see the port types, from the tcp and udp ports such as SSH (port 22), HTTPS (port 443) etc. This is located after the IPv4 header. Note that after the IPv4 header, the port number is shared for BOTH udp and TCP, they are not sequentially stacked.
-
-<img width="474" height="316" alt="image" src="https://github.com/user-attachments/assets/726517a5-a371-4022-bcda-976995ff9df8" />
-
-While libpcap helps to capture packets, it's a very low level library doing the minimum. All packet parsing, handling, additional features etc was done entirely from scratch by me.
+All in all while libpcap helps to capture packets, it's a very low level library doing the minimum. All packet parsing, handling, & additional features was done entirely from scratch from me by knowing the different headers and parsing them all while ensuring no garbage data is displayed (such as knowing there are no flags for UDP data, so filter by protocol 6 or TCP only).				
 
 # DEPENDANCIES
 Install libpcap on your target system (where you plan to run this.) Made exclusively for `Linux` based systems.
@@ -70,9 +63,6 @@ sudo ./Netsniffer -i eno1 -f "tcp port 22"
 ```
 
 
-
-
-
 # Output
 ```bash
 Timestamp       Protocol     Source IP:port -> Destination IP:port         port type            Flags            Packet size
@@ -94,7 +84,7 @@ If you would like to learn more on cybersecurity, check out the models I discuss
 
 # Limitations
 * Capture: NetSniffer captures all Ipv4 based packets only, due to different header types for other protocols. You also must specify an interface, as it has to be specified.
-* Interface: NetSniffer can only capture packets through `Ethernet`, so `Wi-Fi` would not capture packets.
+* Interface: NetSniffer can only capture packets through `Ethernet`, so `Wi-Fi` would not capture packets properly/may have bugs.
 * Compatability & Support: This program only supports `Linux` properly (as it has been tested on it), other operating systems like macos and windows would not be able to run my code because of different architectures.
 * Other: Netsniffer does not include `options` as part of parsing, interface must be specified manually.
 
