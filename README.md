@@ -84,8 +84,8 @@ Timestamp       Protocol     Source IP:port -> Destination IP:port         port 
 
 Stopping program...
 
-Total packets captured: 1213
-Total network data: 1515846 B
+Total packets captured: 3
+Total network data: 2084 B
 ```
 
 # Resources
